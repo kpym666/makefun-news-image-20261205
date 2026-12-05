@@ -26,26 +26,28 @@ if (!outputDir) {
 }
 
 const png = readFileSync(sourcePath);
-
-if (png.length > SIZE_LIMIT) {
-  throw new Error(
-    `entry.png is ${png.length} bytes, which exceeds the 1 MiB limit`,
-  );
-}
-if (!png.subarray(0, 8).equals(PNG_MAGIC)) {
-  throw new Error("entry.png does not begin with the PNG magic bytes");
-}
+validatePng(png);
 
 // PNG layout: 8-byte signature, 4-byte length, 4-byte "IHDR", then
 // width (4 bytes) and height (4 bytes), all big-endian. The first
 // 8 bytes of the IHDR chunk sit at offsets 16-23 of the file, so the
 // width lives at offset 16 and the height at offset 20.
-const imageWidth = png.readUInt32BE(16);
-const imageHeight = png.readUInt32BE(20);
-if (imageWidth !== EXPECTED_WIDTH || imageHeight !== EXPECTED_HEIGHT) {
-  throw new Error(
-    `entry.png is ${imageWidth}x${imageHeight}, expected 1024x1024`,
-  );
+function validatePng(png: Buffer): void {
+  if (png.length > SIZE_LIMIT) {
+    throw new Error(
+      `entry.png is ${png.length} bytes, which exceeds the 1 MiB limit`,
+    );
+  }
+  if (!png.subarray(0, 8).equals(PNG_MAGIC)) {
+    throw new Error("entry.png does not begin with the PNG magic bytes");
+  }
+  const imageWidth = png.readUInt32BE(16);
+  const imageHeight = png.readUInt32BE(20);
+  if (imageWidth !== EXPECTED_WIDTH || imageHeight !== EXPECTED_HEIGHT) {
+    throw new Error(
+      `entry.png is ${imageWidth}x${imageHeight}, expected 1024x1024`,
+    );
+  }
 }
 
 // The program copies fixed bytes, so running it twice writes the same
