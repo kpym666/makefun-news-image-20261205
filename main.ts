@@ -4,7 +4,8 @@
 // Fully deterministic: the bytes are fixed at build time, there is no
 // network access, no randomness and no timestamp anywhere in the output.
 // Before writing, the file is validated: PNG signature, size limit and
-// the 1024x1024 dimensions required by the competition rules.
+// the 1024x1024 dimensions required by the competition rules. The image
+// itself was verified as 5 December 2026's news before the build.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
